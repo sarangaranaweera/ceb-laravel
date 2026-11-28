@@ -1,0 +1,80 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\StoreBillRequest;
+use App\Models\Bill;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
+
+class BillController extends Controller
+{
+    public function create(): View
+    {
+        return view('bills.create');
+    }
+
+    public function store(StoreBillRequest $request): RedirectResponse
+    {
+        $bill = Bill::create([
+            'job_no' => $request->input('job_number'),
+            'place' => $request->input('place'),
+            'bill_no' => $request->input('bill_no'),
+            'issue_no' => $request->input('issue_no'),
+            'date' => $request->input('date'),
+            'complete_date' => $request->input('completed_date'),
+        ]);
+
+        return redirect()->route('bills.edit', $bill);
+    }
+
+    public function edit(Bill $bill): View
+    {
+        $bill->load('lineItems');
+
+        return view('bills.edit', compact('bill'));
+    }
+
+    public function print(Bill $bill): View
+    {
+        $bill->load(['lineItems', 'user']);
+
+        return view('bills.print', [
+            'bill' => $bill,
+            'user' => $bill->user ?? request()->user(),
+        ]);
+    }
+
+    public function lookup(Bill $bill): RedirectResponse
+    {
+        $description = request()->query('description');
+
+        if (! $description) {
+            return redirect()->route('bills.edit', $bill);
+        }
+
+        $item = \App\Models\ItemDescription::query()
+            ->where('item_no', $description)
+            ->first();
+
+        if (! $item) {
+            $item = \App\Models\ItemDescription::query()
+                ->where('item_no', 'like', '%'.$description.'%')
+                ->first();
+        }
+
+        if (! $item) {
+            return redirect()
+                ->route('bills.edit', $bill)
+                ->with('error', 'No catalog item found for that description or item number.');
+        }
+
+        return redirect()->route('bills.edit', [
+            'bill' => $bill,
+            'item_no' => $item->item_no,
+            'description' => $item->description,
+            'unit' => $item->unit,
+            'rate_per_unit' => $item->rate_per_unit,
+        ]);
+    }
+}
