@@ -47,19 +47,21 @@ class BillController extends Controller
 
     public function lookup(Bill $bill): RedirectResponse
     {
-        $description = request()->query('description');
+        $term = trim((string) (request()->query('item_no') ?: request()->query('description')));
 
-        if (! $description) {
+        if ($term === '') {
             return redirect()->route('bills.edit', $bill);
         }
 
         $item = \App\Models\ItemDescription::query()
-            ->where('item_no', $description)
+            ->where('item_no', $term)
             ->first();
 
         if (! $item) {
             $item = \App\Models\ItemDescription::query()
-                ->where('item_no', 'like', '%'.$description.'%')
+                ->where('item_no', 'like', '%'.$term.'%')
+                ->orWhere('description', 'like', '%'.$term.'%')
+                ->orderBy('item_no')
                 ->first();
         }
 

@@ -2,7 +2,6 @@
     <div class="mb-6 text-center">
         <img src="{{ asset('images/ceb.jpg') }}" alt="CEB" class="mx-auto mb-2 h-24 object-contain" onerror="this.style.display='none'">
         <h1 class="text-xl font-semibold text-gray-800">Contractor Billing System</h1>
-        <p class="mt-1 text-sm text-gray-500">Default: ranaweera@ceb.local / 123</p>
     </div>
 
     <x-auth-session-status class="mb-4" :status="session('status')" />
@@ -11,9 +10,9 @@
         @csrf
 
         <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" value="{{ old('email', 'ranaweera@ceb.local') }}" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+            <x-input-label for="login" :value="__('Username or email')" />
+            <x-text-input id="login" class="block mt-1 w-full" type="text" name="login" value="{{ old('login') }}" required autofocus autocomplete="username" />
+            <x-input-error :messages="$errors->get('login')" class="mt-2" />
         </div>
 
         <div class="mt-4">

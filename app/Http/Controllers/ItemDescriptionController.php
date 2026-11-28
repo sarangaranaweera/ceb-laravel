@@ -33,14 +33,29 @@ class ItemDescriptionController extends Controller
 
     public function autocomplete(Request $request): JsonResponse
     {
-        $term = (string) $request->query('term', '');
+        $term = trim((string) $request->query('term', ''));
 
-        $results = ItemDescription::query()
-            ->where('item_no', 'like', '%'.$term.'%')
-            ->orderBy('item_no')
-            ->limit(20)
+        $query = ItemDescription::query()->orderBy('item_no');
+
+        if ($term !== '') {
+            $query->where(function ($builder) use ($term) {
+                $builder
+                    ->where('item_no', 'like', '%'.$term.'%')
+                    ->orWhere('description', 'like', '%'.$term.'%');
+            });
+        }
+
+        $limit = $term === '' ? 30 : 25;
+
+        $results = $query
+            ->limit($limit)
             ->get()
-            ->map(fn (ItemDescription $item) => ['label' => $item->item_no]);
+            ->map(fn (ItemDescription $item) => [
+                'item_no' => $item->item_no,
+                'description' => $item->description,
+                'unit' => $item->unit,
+                'rate_per_unit' => number_format((float) $item->rate_per_unit, 2, '.', ''),
+            ]);
 
         return response()->json($results);
     }

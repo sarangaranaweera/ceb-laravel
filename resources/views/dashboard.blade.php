@@ -10,7 +10,10 @@
         </div>
         <nav class="mx-auto flex max-w-md flex-col gap-3 text-lg">
             <a href="{{ route('bills.create') }}" class="rounded bg-[#025893] px-4 py-3 text-center text-white hover:bg-[#024577]">Create New Bill</a>
-            <a href="{{ route('item-descriptions.index') }}" class="rounded border border-[#025893] px-4 py-3 text-center text-[#025893] hover:bg-blue-50">Manage Item Catalog</a>
+            @if (auth()->user()->is_admin)
+                <a href="{{ route('item-descriptions.index') }}" class="rounded border border-[#025893] px-4 py-3 text-center text-[#025893] hover:bg-blue-50">Manage Item Catalog</a>
+                <a href="{{ route('admin.users.index') }}" class="rounded border border-[#025893] px-4 py-3 text-center text-[#025893] hover:bg-blue-50">Manage Users</a>
+            @endif
             <a href="{{ route('manual-bill.show') }}" class="rounded border border-gray-300 px-4 py-3 text-center text-gray-700 hover:bg-gray-50">Manual Bill Form</a>
         </nav>
 

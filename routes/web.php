@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\BillController;
 use App\Http\Controllers\BillLineItemController;
 use App\Http\Controllers\DashboardController;
@@ -28,13 +29,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->scopeBindings()
         ->name('bills.lines.destroy');
 
-    Route::get('/item-descriptions', [ItemDescriptionController::class, 'index'])->name('item-descriptions.index');
-    Route::get('/item-descriptions/data', [ItemDescriptionController::class, 'data'])->name('item-descriptions.data');
-    Route::get('/item-descriptions/create', [ItemDescriptionController::class, 'create'])->name('item-descriptions.create');
-    Route::post('/item-descriptions', [ItemDescriptionController::class, 'store'])->name('item-descriptions.store');
-    Route::get('/item-descriptions/{itemNo}/edit', [ItemDescriptionController::class, 'edit'])->name('item-descriptions.edit');
-    Route::put('/item-descriptions/{itemNo}', [ItemDescriptionController::class, 'update'])->name('item-descriptions.update');
-
     Route::get('/api/item-descriptions/autocomplete', [ItemDescriptionController::class, 'autocomplete'])
         ->name('item-descriptions.autocomplete');
 
@@ -43,6 +37,21 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+Route::middleware(['auth', 'verified', 'admin'])->group(function () {
+    Route::get('/item-descriptions', [ItemDescriptionController::class, 'index'])->name('item-descriptions.index');
+    Route::get('/item-descriptions/data', [ItemDescriptionController::class, 'data'])->name('item-descriptions.data');
+    Route::get('/item-descriptions/create', [ItemDescriptionController::class, 'create'])->name('item-descriptions.create');
+    Route::post('/item-descriptions', [ItemDescriptionController::class, 'store'])->name('item-descriptions.store');
+    Route::get('/item-descriptions/{itemNo}/edit', [ItemDescriptionController::class, 'edit'])->name('item-descriptions.edit');
+    Route::put('/item-descriptions/{itemNo}', [ItemDescriptionController::class, 'update'])->name('item-descriptions.update');
+
+    Route::get('/admin/users', [UserController::class, 'index'])->name('admin.users.index');
+    Route::get('/admin/users/create', [UserController::class, 'create'])->name('admin.users.create');
+    Route::post('/admin/users', [UserController::class, 'store'])->name('admin.users.store');
+    Route::get('/admin/users/{user}/edit', [UserController::class, 'edit'])->name('admin.users.edit');
+    Route::put('/admin/users/{user}', [UserController::class, 'update'])->name('admin.users.update');
 });
 
 require __DIR__.'/auth.php';

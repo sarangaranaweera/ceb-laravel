@@ -26,12 +26,22 @@ To import historical bills and line items from the legacy `cebnew` database (opt
 php artisan ceb:import-legacy
 ```
 
-## Default logins
+## Administrator account (seeder)
 
-| Email | Password |
-|-------|----------|
-| `ranaweera@ceb.local` | `123` |
-| `admin@ceb.local` | `password` |
+Set credentials only in `.env` (never on the login page or in committed code), then run `php artisan db:seed`:
+
+```env
+ADMIN_USERNAME=admin
+ADMIN_EMAIL=admin@ceb.local
+ADMIN_PASSWORD=your-secure-password
+```
+
+Optional demo contractor for local development only:
+
+```env
+SEED_DEMO_CONTRACTOR=true
+DEMO_CONTRACTOR_PASSWORD=your-demo-password
+```
 
 ## Local URL (XAMPP)
 
