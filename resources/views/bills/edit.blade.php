@@ -37,16 +37,13 @@
         <div id="catalog-search-bar">
             <div class="min-w-0 grow" id="catalog-search-wrap">
                 <label class="bill-label mb-1 block" for="item-autocomplete">Find catalog item</label>
-                <div class="relative">
-                    <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400">
-                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                    </span>
+                <div class="relative w-full max-w-3xl">
                     <input
                         type="search"
                         id="item-autocomplete"
                         autocomplete="off"
                         placeholder="Item no or description — click or Enter to add"
-                        class="bill-input bill-input-bar w-full max-w-3xl py-2 pl-9 pr-3"
+                        class="bill-input bill-input-bar w-full py-2 px-3"
                     >
                     <div id="catalog-suggestions" class="catalog-suggestions hidden" role="listbox" aria-label="Catalog items"></div>
                 </div>
@@ -187,9 +184,13 @@
 
   {{-- Footer actions (original position) --}}
     <div class="flex flex-wrap items-center gap-4 pb-2">
-        <a href="{{ route('bills.print', $bill) }}" target="_blank" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 shadow-sm transition hover:border-[#025893] hover:text-[#025893]">
+        <a href="{{ route('bills.print', [$bill, 'type' => 'lv-line']) }}" target="_blank" class="inline-flex items-center gap-2 rounded-xl bg-[#025893] px-4 py-2.5 text-base font-bold text-white shadow-sm transition hover:bg-[#014a78]">
             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-            Print
+            LV LINE PRINT
+        </a>
+        <a href="{{ route('bills.print', [$bill, 'type' => 'new-service']) }}" target="_blank" class="inline-flex items-center gap-2 rounded-xl bg-[#059669] px-4 py-2.5 text-base font-bold text-white shadow-sm transition hover:bg-[#047857]">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+            NEW SERVICE PRINT
         </a>
         <a href="{{ route('bills.create') }}" class="rounded-xl border border-[#025893] px-4 py-2.5 text-base font-bold text-[#025893] transition hover:bg-[#025893]/5">Create New Bill</a>
         <a href="{{ route('dashboard') }}" class="text-base font-bold text-slate-700 underline-offset-2 hover:text-[#025893] hover:underline">Main menu</a>
@@ -260,11 +261,13 @@
     .catalog-suggestions {
         position: absolute;
         left: 0;
-        right: 0;
         top: 100%;
         z-index: 40;
+        box-sizing: border-box;
+        width: 100%;
         margin-top: 4px;
         max-height: 18rem;
+        overflow-x: hidden;
         overflow-y: auto;
         border-radius: 0.75rem;
         border: 1px solid #e2e8f0;
@@ -280,13 +283,36 @@
         padding: 0.625rem 0.75rem;
         cursor: pointer;
         border-bottom: 1px solid #f1f5f9;
+        border-left: 3px solid transparent;
         text-align: left;
-        transition: background 0.1s;
+        transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
     }
     .catalog-suggestion:last-child { border-bottom: 0; }
-    .catalog-suggestion:hover,
+    .catalog-suggestion:hover {
+        background: #c5dff0;
+        border-left-color: #025893;
+    }
     .catalog-suggestion.is-active {
-        background: #eff6ff;
+        background: #025893;
+        border-left-color: #013a5f;
+        box-shadow: inset 0 0 0 1px #024577;
+    }
+    .bill-edit-page .catalog-suggestion:hover .catalog-suggestion-code {
+        color: #013a5f;
+    }
+    .bill-edit-page .catalog-suggestion:hover .catalog-suggestion-desc {
+        color: #0f172a;
+    }
+    .bill-edit-page .catalog-suggestion:hover .catalog-suggestion-meta {
+        color: #334155;
+    }
+    .bill-edit-page .catalog-suggestion.is-active .catalog-suggestion-code,
+    .bill-edit-page .catalog-suggestion.is-active .catalog-suggestion-desc,
+    .bill-edit-page .catalog-suggestion.is-active .catalog-suggestion-meta {
+        color: #fff;
+    }
+    .bill-edit-page .catalog-suggestion.is-active .catalog-suggestion-meta strong {
+        color: #bfdbfe;
     }
     .bill-edit-page .catalog-suggestion-code {
         font-family: ui-monospace, monospace;
@@ -465,6 +491,15 @@ document.addEventListener('DOMContentLoaded', function () {
                 fillLineForm(activeIndex >= 0 ? items[activeIndex] : items[0]);
             } else if (e.key === 'Escape') {
                 closePanel();
+            }
+        });
+
+        panel.addEventListener('mouseover', function (e) {
+            const btn = e.target.closest('.catalog-suggestion');
+            if (!btn) return;
+            const idx = parseInt(btn.dataset.index, 10);
+            if (!Number.isNaN(idx)) {
+                setActive(idx);
             }
         });
 

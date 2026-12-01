@@ -19,7 +19,7 @@
 
         @if ($bills->isNotEmpty())
             <div class="mx-auto mt-10 max-w-3xl">
-                <h2 class="mb-3 text-lg font-semibold text-gray-800">Your bills</h2>
+                <h2 class="mb-3 text-lg font-semibold text-gray-800">Recent bills <span class="text-sm font-normal text-gray-500">(last 3)</span></h2>
                 <div class="overflow-x-auto rounded border border-gray-200">
                     <table class="w-full text-left text-sm">
                         <thead class="bg-gray-50 font-semibold">

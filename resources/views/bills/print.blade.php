@@ -1,29 +1,20 @@
 @php
-    $lineCount = $bill->lineItems->count();
-    if ($lineCount > 38) {
-        $tableSize = '6.5pt';
-        $cellPadding = '0.6px 2px';
-        $metaSize = '8.5pt';
-        $titleSize = '11pt';
-        $subTitleSize = '8.5pt';
-        $footerSize = '7pt';
-    } elseif ($lineCount > 28) {
-        $tableSize = '7.5pt';
-        $cellPadding = '1px 2px';
-        $metaSize = '9pt';
-        $titleSize = '12pt';
-        $subTitleSize = '9pt';
-        $footerSize = '7.5pt';
-    } else {
-        $tableSize = '8.5pt';
-        $cellPadding = '1.5px 3px';
-        $metaSize = '9.5pt';
-        $titleSize = '13pt';
-        $subTitleSize = '9.5pt';
-        $footerSize = '8pt';
-    }
+    $printRowCount = 40;
+    $printLines = $bill->lineItems->values();
 
-    $completedYear = $bill->complete_date->format('Y');
+    $fontPlusPx = static fn (string $size): string => "calc({$size} + 1px)";
+
+    $tableSize = 'calc(6pt + 2px)';
+    $tableTotalSize = 'calc(6pt + 3px)';
+    $cellPadding = '0.25mm 1px';
+    $dataRowHeight = '4.45mm';
+    $totalRowHeight = (1.5 * (float) str_replace('mm', '', $dataRowHeight)).'mm';
+    $metaSize = $fontPlusPx('8pt');
+    $titleSize = $fontPlusPx('10.5pt');
+    $subTitleSize = $fontPlusPx('7.5pt');
+    $footerSize = $fontPlusPx('6.5pt');
+
+    $signatureYear = now()->format('Y');
     $receivedFmt = $bill->date->format('Y / m / d');
     $completedFmt = $bill->complete_date->format('Y / m / d');
     $totalAmount = $bill->totalAmount();
@@ -42,12 +33,20 @@
     };
 
     [$totalRs, $totalCents] = $splitRsCents($totalAmount);
+
+    $signatureSlots = [
+        ['Prepared by', 'Contractor'],
+        ['Supervised by', 'Linesmen'],
+        ['Recommended by', 'E.S (C.S.C)'],
+        ['Check by', 'E.S (office)'],
+        ['Payment Approved by', 'C.E (Matara)'],
+    ];
 @endphp
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <title>LV Line Bill #{{ $bill->id }}</title>
+    <title>{{ $printTitle }} #{{ $bill->id }}</title>
     <style>
         @page {
             size: A4 portrait;
@@ -70,11 +69,30 @@
             width: 194mm;
             min-height: 281mm;
             max-height: 281mm;
+            height: 281mm;
             margin: 0 auto;
             padding: 0;
-            overflow: hidden;
+            display: flex;
+            flex-direction: column;
             page-break-inside: avoid;
             page-break-after: avoid;
+        }
+
+        .print-fill {
+            flex: 1 1 auto;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .print-fill .items {
+            flex: 0 0 auto;
+        }
+
+        .table-signature-break {
+            flex: 0 0 auto;
+            width: 100%;
+            height: 7mm;
         }
 
         .header-top {
@@ -117,32 +135,41 @@
         .meta {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 2mm;
+            margin-bottom: 1.5mm;
             font-size: {{ $metaSize }};
-            line-height: 1.35;
+            line-height: 1.2;
         }
 
         .meta td {
-            padding: 0.6mm 1mm;
+            padding: 0.35mm 0;
             vertical-align: top;
+            text-align: left;
         }
 
-        .meta .label {
+        .meta .meta-label {
+            width: 1%;
             white-space: nowrap;
-            width: 52%;
+            padding-right: 1.5mm;
         }
 
-        .meta .value {
+        .meta .meta-colon {
+            width: 1%;
+            padding-right: 1.5mm;
+        }
+
+        .meta .meta-value {
+            font-weight: bold;
+            text-align: left;
+        }
+
+        .meta .meta-date-completed {
+            white-space: nowrap;
+            text-align: right;
             font-weight: bold;
         }
 
-        .meta .dates-row td {
-            padding-top: 1mm;
-        }
-
-        .meta .date-right {
-            text-align: right;
-            white-space: nowrap;
+        .meta .meta-date-completed .meta-date-label {
+            font-weight: normal;
         }
 
         .items {
@@ -165,23 +192,37 @@
             line-height: 1.2;
         }
 
-        .items th.amount-rs-header {
-            border-bottom: 1px solid #000;
+        .items th.cert-amount-header {
+            vertical-align: middle;
+        }
+
+        .items td.claim-rs,
+        .items td.cert-rs {
+            width: 8%;
         }
 
         .items td.claim-cent,
-        .items th.col-cert-cent {
+        .items td.cert-cent {
+            width: 4%;
+            min-width: 7mm;
+            max-width: 9mm;
             border-left: 1px solid #000;
+            padding-left: 1px;
+            padding-right: 1px;
+        }
+
+        .items td.cert-qty {
+            width: 6%;
         }
 
         .col-sn { width: 5%; }
         .col-item { width: 7%; }
-        .col-desc { width: 26%; }
+        .col-desc { width: 24%; }
         .col-rate { width: 9%; }
         .col-qty { width: 6%; }
         .col-claim-rs { width: 8%; }
         .col-claim-cent { width: 4%; }
-        .col-cert-qty { width: 7%; }
+        .col-cert-qty { width: 6%; }
         .col-cert-rs { width: 8%; }
         .col-cert-cent { width: 4%; }
 
@@ -197,9 +238,23 @@
             text-align: center;
         }
 
+        .items tr.data-row td {
+            height: {{ $dataRowHeight }};
+            line-height: 1.1;
+            overflow: hidden;
+        }
+
+        .items tr.data-row td.desc {
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
         .items tr.total td {
+            height: {{ $totalRowHeight }};
+            font-size: {{ $tableTotalSize }};
             font-weight: bold;
             text-align: center;
+            vertical-align: middle;
         }
 
         .items tr.total .total-label {
@@ -214,7 +269,11 @@
         .signatures {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 3mm;
+            margin-top: auto;
+            flex: 0 0 auto;
+            flex-shrink: 0;
+            padding-top: 1mm;
+            padding-bottom: 1mm;
             font-size: {{ $footerSize }};
         }
 
@@ -222,28 +281,29 @@
             width: 20%;
             vertical-align: top;
             text-align: center;
-            padding: 0 1mm;
+            padding: 0 2.5mm;
         }
 
         .signatures .role {
             font-weight: bold;
-            margin-bottom: 7mm;
+            margin-bottom: 2.5mm;
         }
 
-        .signatures .line {
-            border-bottom: 1px dotted #000;
-            height: 6mm;
-            margin-bottom: 1mm;
+        .signatures .sig-space {
+            height: 5mm;
+            margin: 0 auto 0.5mm;
+            max-width: 32mm;
         }
 
         .signatures .title {
             font-weight: bold;
-            min-height: 4mm;
+            min-height: 3mm;
         }
 
         .signatures .date {
             margin-top: 1mm;
             white-space: nowrap;
+            font-weight: bold;
         }
 
         @media print {
@@ -277,88 +337,105 @@
                 <img src="{{ asset('images/ceb.jpg') }}" alt="EDL" onerror="this.style.display='none'">
             </div>
             <div class="titles">
-                <p class="title-main">LV LINE MAINTENANCE/AUGMENTATION BILL</p>
+                <p class="title-main">{{ $printTitle }}</p>
                 <p class="title-sub">Electricity Distribution Lanka (Private) – Area Chief Electrical Engineers Office - Matara</p>
             </div>
         </div>
 
         <table class="meta">
             <tr>
-                <td class="label">Consumer Service Center Name</td>
-                <td class="value">: {{ $user->service_center ?? '…………………………' }}</td>
+                <td class="meta-label">Consumer Service Center Name</td>
+                <td class="meta-colon">:</td>
+                <td class="meta-value" colspan="2">{{ $user->service_center ?? '…………………………' }}</td>
             </tr>
             <tr>
-                <td class="label">Contractor Name</td>
-                <td class="value">: {{ $user->name }}</td>
+                <td class="meta-label">Contractor Name</td>
+                <td class="meta-colon">:</td>
+                <td class="meta-value" colspan="2">{{ $user->name }}</td>
             </tr>
             <tr>
-                <td class="label">Contractor Address</td>
-                <td class="value">: {{ $user->address ?? '…………………………………………………………' }}</td>
+                <td class="meta-label">Contractor Address</td>
+                <td class="meta-colon">:</td>
+                <td class="meta-value" colspan="2">{{ $user->address ?? '…………………………………………………………' }}</td>
             </tr>
             <tr>
-                <td class="label">Consumer Name &amp; Address</td>
-                <td class="value">: {{ $bill->place ?: '………………………………………………………………………………' }}</td>
+                <td class="meta-label">Consumer Name &amp; Address</td>
+                <td class="meta-colon">:</td>
+                <td class="meta-value" colspan="2">{{ $bill->place ?: '………………………………………………………………………………' }}</td>
             </tr>
             <tr>
-                <td class="label">Job Number</td>
-                <td class="value">: {{ $bill->job_no }}@if($bill->issue_no) / {{ $bill->issue_no }}@endif</td>
+                <td class="meta-label">Job Number</td>
+                <td class="meta-colon">:</td>
+                <td class="meta-value" colspan="2">{{ $bill->job_no }}@if($bill->issue_no) / {{ $bill->issue_no }}@endif</td>
             </tr>
-            <tr class="dates-row">
-                <td class="label">Job Received Date</td>
-                <td>
-                    <table style="width:100%; border-collapse:collapse; font-size:inherit;">
-                        <tr>
-                            <td class="value" style="padding:0;">: {{ $receivedFmt }}</td>
-                            <td class="date-right">
-                                <span style="font-weight:normal;">Job Completed Date</span>
-                                <span class="value">: {{ $completedFmt }}</span>
-                            </td>
-                        </tr>
-                    </table>
+            <tr>
+                <td class="meta-label">Job Received Date</td>
+                <td class="meta-colon">:</td>
+                <td class="meta-value">{{ $receivedFmt }}</td>
+                <td class="meta-date-completed">
+                    <span class="meta-date-label">Job Completed Date</span> : {{ $completedFmt }}
                 </td>
             </tr>
         </table>
 
+        <div class="print-fill">
         <table class="items">
+            <colgroup>
+                <col class="col-sn">
+                <col class="col-item">
+                <col class="col-desc">
+                <col class="col-rate">
+                <col class="col-qty">
+                <col class="col-claim-rs">
+                <col class="col-claim-cent">
+                <col class="col-cert-qty">
+                <col class="col-cert-rs">
+                <col class="col-cert-cent">
+            </colgroup>
             <thead>
                 <tr>
                     <th rowspan="2" class="col-sn">S/N</th>
                     <th rowspan="2" class="col-item">Item No</th>
                     <th rowspan="2" class="col-desc">Description of Work</th>
-                    <th rowspan="2" class="col-rate">2025 Rate<br>From<br>(2025.08.01)</th>
+                    <th rowspan="2" class="col-rate">Rate</th>
                     <th colspan="3">Contractor's Claim</th>
                     <th rowspan="2" class="col-cert-qty">Certified<br>Qty</th>
-                    <th colspan="2">Amount (Rs)</th>
+                    <th rowspan="2" colspan="2" class="cert-amount-header">Amount<br>(Rs)</th>
                 </tr>
                 <tr>
                     <th class="col-qty">Qty</th>
                     <th colspan="2" class="amount-rs-header">Amount<br>Rs.</th>
-                    <th class="col-cert-rs"></th>
-                    <th class="col-cert-cent"></th>
                 </tr>
             </thead>
             <tbody>
-                @foreach ($bill->lineItems as $index => $line)
+                @for ($sn = 1; $sn <= $printRowCount; $sn++)
                     @php
-                        $hasAmount = (float) $line->amount != 0;
-                        $desc = $line->description;
-                        if ($line->unit && ! str_contains(strtolower($desc), strtolower($line->unit))) {
-                            $desc .= ' … '.$line->unit;
-                        }
-                        [$claimRs, $claimCents] = $splitRsCents((float) $line->amount);
+                        $line = $printLines->get($sn - 1);
                     @endphp
-                    <tr>
-                        <td class="center">{{ $index + 1 }}</td>
-                        <td class="center">{{ $line->item_no }}</td>
-                        <td class="desc">{{ $desc }}</td>
-                        @if ($hasAmount)
-                            <td class="num">{{ number_format($line->rate_per_unit, 2, '.', ',') }}</td>
-                            <td class="center">{{ $line->qty }}</td>
-                            <td class="num claim-rs">{{ $claimRs }}</td>
-                            <td class="center claim-cent">{{ $claimCents }}</td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
+                    <tr class="data-row">
+                        <td class="center">{{ $sn }}</td>
+                        @if ($line)
+                            @php
+                                $hasAmount = (float) $line->amount != 0;
+                                $desc = $line->description;
+                                if ($line->unit && ! str_contains(strtolower($desc), strtolower($line->unit))) {
+                                    $desc .= ' … '.$line->unit;
+                                }
+                                [$claimRs, $claimCents] = $splitRsCents((float) $line->amount);
+                            @endphp
+                            <td class="center">{{ $line->item_no }}</td>
+                            <td class="desc">{{ $desc }}</td>
+                            @if ($hasAmount)
+                                <td class="num">{{ number_format($line->rate_per_unit, 2, '.', ',') }}</td>
+                                <td class="center">{{ $line->qty }}</td>
+                                <td class="num claim-rs">{{ $claimRs }}</td>
+                                <td class="center claim-cent">{{ $claimCents }}</td>
+                            @else
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            @endif
                         @else
                             <td></td>
                             <td></td>
@@ -366,57 +443,39 @@
                             <td></td>
                             <td></td>
                             <td></td>
-                            <td></td>
                         @endif
+                        <td class="center cert-qty">&nbsp;</td>
+                        <td class="num cert-rs">&nbsp;</td>
+                        <td class="center cert-cent">&nbsp;</td>
                     </tr>
-                @endforeach
+                @endfor
                 <tr class="total">
                     <td></td>
                     <td></td>
                     <td colspan="3" class="total-label">TOTAL</td>
                     <td class="total-amount claim-rs">{{ $totalRs }}</td>
                     <td class="center claim-cent">{{ $totalCents }}</td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
+                    <td class="center cert-qty">&nbsp;</td>
+                    <td class="num cert-rs">&nbsp;</td>
+                    <td class="center cert-cent">&nbsp;</td>
                 </tr>
             </tbody>
         </table>
+        <div class="table-signature-break" role="presentation"></div>
 
         <table class="signatures">
             <tr>
-                <td>
-                    <div class="role">Prepared by</div>
-                    <div class="line"></div>
-                    <div class="title">Contractor</div>
-                    <div class="date">{{ $completedYear }} / &nbsp;&nbsp; / &nbsp;&nbsp;</div>
-                </td>
-                <td>
-                    <div class="role">Supervised by</div>
-                    <div class="line"></div>
-                    <div class="title">Linesmen</div>
-                    <div class="date">{{ $completedYear }} / &nbsp;&nbsp; / &nbsp;&nbsp;</div>
-                </td>
-                <td>
-                    <div class="role">Recommended by</div>
-                    <div class="line"></div>
-                    <div class="title">E.S (C.S.C)</div>
-                    <div class="date">{{ $completedYear }} / &nbsp;&nbsp; / &nbsp;&nbsp;</div>
-                </td>
-                <td>
-                    <div class="role">Check by</div>
-                    <div class="line"></div>
-                    <div class="title">E.S (office)</div>
-                    <div class="date">{{ $completedYear }} / &nbsp;&nbsp; / &nbsp;&nbsp;</div>
-                </td>
-                <td>
-                    <div class="role">Payment Approved by</div>
-                    <div class="line"></div>
-                    <div class="title">C.E (Matara)</div>
-                    <div class="date">{{ $completedYear }} / &nbsp;&nbsp; / &nbsp;&nbsp;</div>
-                </td>
+                @foreach ($signatureSlots as [$role, $title])
+                    <td>
+                        <div class="role">{{ $role }}</div>
+                        <div class="sig-space" aria-hidden="true"></div>
+                        <div class="title">{{ $title }}</div>
+                        <div class="date">{{ $signatureYear }} / &nbsp;&nbsp; / &nbsp;&nbsp;</div>
+                    </td>
+                @endforeach
             </tr>
         </table>
+        </div>
     </div>
 </body>
 </html>

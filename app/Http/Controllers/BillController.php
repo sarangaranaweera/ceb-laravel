@@ -39,9 +39,21 @@ class BillController extends Controller
     {
         $bill->load(['lineItems', 'user']);
 
+        $printType = request()->query('type', 'lv-line');
+        if (! in_array($printType, ['lv-line', 'new-service'], true)) {
+            $printType = 'lv-line';
+        }
+
+        $printTitles = [
+            'lv-line' => 'LV LINE MAINTENANCE/AUGMENTATION BILL',
+            'new-service' => 'NEW SERVICE CONNECTION BILL',
+        ];
+
         return view('bills.print', [
             'bill' => $bill,
             'user' => $bill->user ?? request()->user(),
+            'printType' => $printType,
+            'printTitle' => $printTitles[$printType],
         ]);
     }
 
