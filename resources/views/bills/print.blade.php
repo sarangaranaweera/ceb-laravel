@@ -1,49 +1,50 @@
 @php
-    $printRowCount = 40;
-    $printLines = $bill->lineItems->values();
+$printRowCount = 40;
+$printLines = $bill->lineItems->values();
 
-    $fontPlusPx = static fn (string $size): string => "calc({$size} + 1px)";
+$fontPlusPx = static fn (string $size): string => "calc({$size} + 1px)";
 
-    $tableSize = 'calc(6pt + 2px)';
-    $tableTotalSize = 'calc(6pt + 3px)';
-    $cellPadding = '0.25mm 1px';
-    $dataRowHeight = '4.45mm';
-    $totalRowHeight = (1.5 * (float) str_replace('mm', '', $dataRowHeight)).'mm';
-    $metaSize = $fontPlusPx('8pt');
-    $titleSize = $fontPlusPx('10.5pt');
-    $subTitleSize = $fontPlusPx('7.5pt');
-    $footerSize = $fontPlusPx('6.5pt');
+$tableSize = 'calc(6pt + 2px)';
+$tableTotalSize = 'calc(6pt + 3px)';
+$cellPadding = '0.25mm 1px';
+$dataRowHeight = '4.45mm';
+$totalRowHeight = (1.5 * (float) str_replace('mm', '', $dataRowHeight)).'mm';
+$metaSize = $fontPlusPx('8pt');
+$titleSize = $fontPlusPx('10.5pt');
+$subTitleSize = $fontPlusPx('7.5pt');
+$footerSize = $fontPlusPx('6.5pt');
 
-    $signatureYear = now()->format('Y');
-    $receivedFmt = $bill->date->format('Y / m / d');
-    $completedFmt = $bill->complete_date->format('Y / m / d');
-    $totalAmount = $bill->totalAmount();
+$signatureYear = now()->format('Y');
+$receivedFmt = $bill->date->format('Y / m / d');
+$completedFmt = $bill->complete_date->format('Y / m / d');
+$totalAmount = $bill->totalAmount();
 
-    $splitRsCents = static function (float $amount): array {
-        $amount = round($amount, 2);
-        $rupees = (int) floor($amount);
-        $cents = (int) round(($amount - $rupees) * 100);
+$splitRsCents = static function (float $amount): array {
+$amount = round($amount, 2);
+$rupees = (int) floor($amount);
+$cents = (int) round(($amount - $rupees) * 100);
 
-        if ($cents === 100) {
-            $rupees++;
-            $cents = 0;
-        }
+if ($cents === 100) {
+$rupees++;
+$cents = 0;
+}
 
-        return [number_format($rupees, 0, '.', ','), str_pad((string) $cents, 2, '0', STR_PAD_LEFT)];
-    };
+return [number_format($rupees, 0, '.', ','), str_pad((string) $cents, 2, '0', STR_PAD_LEFT)];
+};
 
-    [$totalRs, $totalCents] = $splitRsCents($totalAmount);
+[$totalRs, $totalCents] = $splitRsCents($totalAmount);
 
-    $signatureSlots = [
-        ['Prepared by', 'Contractor'],
-        ['Supervised by', 'Linesmen'],
-        ['Recommended by', 'E.S (C.S.C)'],
-        ['Check by', 'E.S (office)'],
-        ['Payment Approved by', 'C.E (Matara)'],
-    ];
+$signatureSlots = [
+['Prepared by', 'Contractor'],
+['Supervised by', 'Linesmen'],
+['Recommended by', 'E.S (C.S.C)'],
+['Check by', 'E.S (office)'],
+['Payment Approved by', 'C.E (Matara)'],
+];
 @endphp
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="utf-8">
     <title>{{ $printTitle }} #{{ $bill->id }}</title>
@@ -57,7 +58,8 @@
             box-sizing: border-box;
         }
 
-        html, body {
+        html,
+        body {
             margin: 0;
             padding: 0;
             font-family: Arial, Helvetica, sans-serif;
@@ -120,14 +122,26 @@
         }
 
         .title-main {
-            font-size: {{ $titleSize }};
+            font-size: {
+                    {
+                    $titleSize
+                }
+            }
+
+            ;
             font-weight: bold;
             letter-spacing: 0.02em;
             margin: 0 0 1mm;
         }
 
         .title-sub {
-            font-size: {{ $subTitleSize }};
+            font-size: {
+                    {
+                    $subTitleSize
+                }
+            }
+
+            ;
             font-weight: bold;
             margin: 0;
         }
@@ -136,7 +150,14 @@
             width: 100%;
             border-collapse: collapse;
             margin-bottom: 1.5mm;
-            font-size: {{ $metaSize }};
+
+            font-size: {
+                    {
+                    $metaSize
+                }
+            }
+
+            ;
             line-height: 1.2;
         }
 
@@ -176,13 +197,27 @@
             width: 100%;
             border-collapse: collapse;
             table-layout: fixed;
-            font-size: {{ $tableSize }};
+
+            font-size: {
+                    {
+                    $tableSize
+                }
+            }
+
+            ;
         }
 
         .items th,
         .items td {
             border: 1px solid #000;
-            padding: {{ $cellPadding }};
+
+            padding: {
+                    {
+                    $cellPadding
+                }
+            }
+
+            ;
             vertical-align: middle;
         }
 
@@ -215,16 +250,45 @@
             width: 6%;
         }
 
-        .col-sn { width: 5%; }
-        .col-item { width: 7%; }
-        .col-desc { width: 24%; }
-        .col-rate { width: 9%; }
-        .col-qty { width: 6%; }
-        .col-claim-rs { width: 8%; }
-        .col-claim-cent { width: 4%; }
-        .col-cert-qty { width: 6%; }
-        .col-cert-rs { width: 8%; }
-        .col-cert-cent { width: 4%; }
+        .col-sn {
+            width: 5%;
+        }
+
+        .col-item {
+            width: 7%;
+        }
+
+        .col-desc {
+            width: 24%;
+        }
+
+        .col-rate {
+            width: 9%;
+        }
+
+        .col-qty {
+            width: 6%;
+        }
+
+        .col-claim-rs {
+            width: 8%;
+        }
+
+        .col-claim-cent {
+            width: 4%;
+        }
+
+        .col-cert-qty {
+            width: 6%;
+        }
+
+        .col-cert-rs {
+            width: 8%;
+        }
+
+        .col-cert-cent {
+            width: 4%;
+        }
 
         .items td.desc {
             text-align: left;
@@ -239,7 +303,13 @@
         }
 
         .items tr.data-row td {
-            height: {{ $dataRowHeight }};
+            height: {
+                    {
+                    $dataRowHeight
+                }
+            }
+
+            ;
             line-height: 1.1;
             overflow: hidden;
         }
@@ -250,8 +320,21 @@
         }
 
         .items tr.total td {
-            height: {{ $totalRowHeight }};
-            font-size: {{ $tableTotalSize }};
+            height: {
+                    {
+                    $totalRowHeight
+                }
+            }
+
+            ;
+
+            font-size: {
+                    {
+                    $tableTotalSize
+                }
+            }
+
+            ;
             font-weight: bold;
             text-align: center;
             vertical-align: middle;
@@ -274,7 +357,14 @@
             flex-shrink: 0;
             padding-top: 1mm;
             padding-bottom: 1mm;
-            font-size: {{ $footerSize }};
+
+            font-size: {
+                    {
+                    $footerSize
+                }
+            }
+
+            ;
         }
 
         .signatures td {
@@ -307,7 +397,9 @@
         }
 
         @media print {
-            html, body {
+
+            html,
+            body {
                 width: 210mm;
                 height: 297mm;
             }
@@ -330,11 +422,12 @@
         }
     </style>
 </head>
+
 <body onload="window.print()">
     <div class="sheet">
         <div class="header-top">
             <div class="logo">
-                <img src="{{ asset('images/ceb.jpg') }}" alt="EDL" onerror="this.style.display='none'">
+                <img src="{{ asset('images/ceb.JPG') }}" alt="EDL" onerror="this.style.display='none'">
             </div>
             <div class="titles">
                 <p class="title-main">{{ $printTitle }}</p>
@@ -379,103 +472,104 @@
         </table>
 
         <div class="print-fill">
-        <table class="items">
-            <colgroup>
-                <col class="col-sn">
-                <col class="col-item">
-                <col class="col-desc">
-                <col class="col-rate">
-                <col class="col-qty">
-                <col class="col-claim-rs">
-                <col class="col-claim-cent">
-                <col class="col-cert-qty">
-                <col class="col-cert-rs">
-                <col class="col-cert-cent">
-            </colgroup>
-            <thead>
-                <tr>
-                    <th rowspan="2" class="col-sn">S/N</th>
-                    <th rowspan="2" class="col-item">Item No</th>
-                    <th rowspan="2" class="col-desc">Description of Work</th>
-                    <th rowspan="2" class="col-rate">Rate</th>
-                    <th colspan="3">Contractor's Claim</th>
-                    <th rowspan="2" class="col-cert-qty">Certified<br>Qty</th>
-                    <th rowspan="2" colspan="2" class="cert-amount-header">Amount<br>(Rs)</th>
-                </tr>
-                <tr>
-                    <th class="col-qty">Qty</th>
-                    <th colspan="2" class="amount-rs-header">Amount<br>Rs.</th>
-                </tr>
-            </thead>
-            <tbody>
-                @for ($sn = 1; $sn <= $printRowCount; $sn++)
-                    @php
-                        $line = $printLines->get($sn - 1);
-                    @endphp
-                    <tr class="data-row">
-                        <td class="center">{{ $sn }}</td>
-                        @if ($line)
+            <table class="items">
+                <colgroup>
+                    <col class="col-sn">
+                    <col class="col-item">
+                    <col class="col-desc">
+                    <col class="col-rate">
+                    <col class="col-qty">
+                    <col class="col-claim-rs">
+                    <col class="col-claim-cent">
+                    <col class="col-cert-qty">
+                    <col class="col-cert-rs">
+                    <col class="col-cert-cent">
+                </colgroup>
+                <thead>
+                    <tr>
+                        <th rowspan="2" class="col-sn">S/N</th>
+                        <th rowspan="2" class="col-item">Item No</th>
+                        <th rowspan="2" class="col-desc">Description of Work</th>
+                        <th rowspan="2" class="col-rate">Rate</th>
+                        <th colspan="3">Contractor's Claim</th>
+                        <th rowspan="2" class="col-cert-qty">Certified<br>Qty</th>
+                        <th rowspan="2" colspan="2" class="cert-amount-header">Amount<br>(Rs)</th>
+                    </tr>
+                    <tr>
+                        <th class="col-qty">Qty</th>
+                        <th colspan="2" class="amount-rs-header">Amount<br>Rs.</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for ($sn = 1; $sn <= $printRowCount; $sn++)
+                        @php
+                        $line=$printLines->get($sn - 1);
+                        @endphp
+                        <tr class="data-row">
+                            <td class="center">{{ $sn }}</td>
+                            @if ($line)
                             @php
-                                $hasAmount = (float) $line->amount != 0;
-                                $desc = $line->description;
-                                if ($line->unit && ! str_contains(strtolower($desc), strtolower($line->unit))) {
-                                    $desc .= ' … '.$line->unit;
-                                }
-                                [$claimRs, $claimCents] = $splitRsCents((float) $line->amount);
+                            $hasAmount = (float) $line->amount != 0;
+                            $desc = $line->description;
+                            if ($line->unit && ! str_contains(strtolower($desc), strtolower($line->unit))) {
+                            $desc .= ' … '.$line->unit;
+                            }
+                            [$claimRs, $claimCents] = $splitRsCents((float) $line->amount);
                             @endphp
                             <td class="center">{{ $line->item_no }}</td>
                             <td class="desc">{{ $desc }}</td>
                             @if ($hasAmount)
-                                <td class="num">{{ number_format($line->rate_per_unit, 2, '.', ',') }}</td>
-                                <td class="center">{{ $line->qty }}</td>
-                                <td class="num claim-rs">{{ $claimRs }}</td>
-                                <td class="center claim-cent">{{ $claimCents }}</td>
+                            <td class="num">{{ number_format($line->rate_per_unit, 2, '.', ',') }}</td>
+                            <td class="center">{{ $line->qty }}</td>
+                            <td class="num claim-rs">{{ $claimRs }}</td>
+                            <td class="center claim-cent">{{ $claimCents }}</td>
                             @else
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
                             @endif
-                        @else
+                            @else
                             <td></td>
                             <td></td>
                             <td></td>
                             <td></td>
                             <td></td>
                             <td></td>
-                        @endif
-                        <td class="center cert-qty">&nbsp;</td>
-                        <td class="num cert-rs">&nbsp;</td>
-                        <td class="center cert-cent">&nbsp;</td>
-                    </tr>
-                @endfor
-                <tr class="total">
-                    <td></td>
-                    <td></td>
-                    <td colspan="3" class="total-label">TOTAL</td>
-                    <td class="total-amount claim-rs">{{ $totalRs }}</td>
-                    <td class="center claim-cent">{{ $totalCents }}</td>
-                    <td class="center cert-qty">&nbsp;</td>
-                    <td class="num cert-rs">&nbsp;</td>
-                    <td class="center cert-cent">&nbsp;</td>
-                </tr>
-            </tbody>
-        </table>
-        <div class="table-signature-break" role="presentation"></div>
+                            @endif
+                            <td class="center cert-qty">&nbsp;</td>
+                            <td class="num cert-rs">&nbsp;</td>
+                            <td class="center cert-cent">&nbsp;</td>
+                        </tr>
+                        @endfor
+                        <tr class="total">
+                            <td></td>
+                            <td></td>
+                            <td colspan="3" class="total-label">TOTAL</td>
+                            <td class="total-amount claim-rs">{{ $totalRs }}</td>
+                            <td class="center claim-cent">{{ $totalCents }}</td>
+                            <td class="center cert-qty">&nbsp;</td>
+                            <td class="num cert-rs">&nbsp;</td>
+                            <td class="center cert-cent">&nbsp;</td>
+                        </tr>
+                </tbody>
+            </table>
+            <div class="table-signature-break" role="presentation"></div>
 
-        <table class="signatures">
-            <tr>
-                @foreach ($signatureSlots as [$role, $title])
+            <table class="signatures">
+                <tr>
+                    @foreach ($signatureSlots as [$role, $title])
                     <td>
                         <div class="role">{{ $role }}</div>
                         <div class="sig-space" aria-hidden="true"></div>
                         <div class="title">{{ $title }}</div>
                         <div class="date">{{ $signatureYear }} / &nbsp;&nbsp; / &nbsp;&nbsp;</div>
                     </td>
-                @endforeach
-            </tr>
-        </table>
+                    @endforeach
+                </tr>
+            </table>
         </div>
     </div>
 </body>
+
 </html>
