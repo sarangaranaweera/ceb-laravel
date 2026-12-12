@@ -193,6 +193,17 @@ $signatureSlots = [
             font-weight: normal;
         }
 
+        .meta .meta-job-number {
+            white-space: nowrap;
+            text-align: right;
+            font-weight: bold;
+            width: 38%;
+        }
+
+        .meta .meta-job-number .meta-inline-label {
+            font-weight: normal;
+        }
+
         .items {
             width: 100%;
             border-collapse: collapse;
@@ -231,19 +242,31 @@ $signatureSlots = [
             vertical-align: middle;
         }
 
-        .items td.claim-rs,
+        .items td.claim-rs {
+            width: 8%;
+            border-right: none;
+            padding-right: 0.5mm;
+        }
+
         .items td.cert-rs {
             width: 8%;
+            border-right: none;
+            padding-right: 0.5mm;
+        }
+
+        .items th.claim-amount-header {
+            border-right: none;
         }
 
         .items td.claim-cent,
         .items td.cert-cent {
-            width: 4%;
-            min-width: 7mm;
-            max-width: 9mm;
-            border-left: 1px solid #000;
-            padding-left: 1px;
-            padding-right: 1px;
+            width: 3.4mm;
+            max-width: 3.6mm;
+            min-width: 3.2mm;
+            border-left: none;
+            padding: 0.1mm 0;
+            text-align: left;
+            white-space: nowrap;
         }
 
         .items td.cert-qty {
@@ -259,7 +282,7 @@ $signatureSlots = [
         }
 
         .col-desc {
-            width: 24%;
+            width: 27%;
         }
 
         .col-rate {
@@ -267,7 +290,7 @@ $signatureSlots = [
         }
 
         .col-qty {
-            width: 6%;
+            width: 4%;
         }
 
         .col-claim-rs {
@@ -275,11 +298,11 @@ $signatureSlots = [
         }
 
         .col-claim-cent {
-            width: 4%;
+            width: 1.1%;
         }
 
         .col-cert-qty {
-            width: 6%;
+            width: 8%;
         }
 
         .col-cert-rs {
@@ -287,7 +310,12 @@ $signatureSlots = [
         }
 
         .col-cert-cent {
-            width: 4%;
+            width: 1.1%;
+        }
+
+        .items th.cert-qty-header {
+            font-size: 6.5pt;
+            line-height: 1.05;
         }
 
         .items td.desc {
@@ -427,7 +455,7 @@ $signatureSlots = [
     <div class="sheet">
         <div class="header-top">
             <div class="logo">
-                <img src="{{ asset('images/ceb.JPG') }}" alt="EDL" onerror="this.style.display='none'">
+                <img src="{{ asset(config('ceb.logo_path')) }}" alt="EDL">
             </div>
             <div class="titles">
                 <p class="title-main">{{ $printTitle }}</p>
@@ -439,7 +467,10 @@ $signatureSlots = [
             <tr>
                 <td class="meta-label">Consumer Service Center Name</td>
                 <td class="meta-colon">:</td>
-                <td class="meta-value" colspan="2">{{ $user->service_center ?? '…………………………' }}</td>
+                <td class="meta-value">{{ $user->service_center ?? '…………………………' }}</td>
+                <td class="meta-job-number">
+                    <span class="meta-inline-label">Job Number</span> : {{ $bill->job_no }}@if($bill->issue_no) / {{ $bill->issue_no }}@endif
+                </td>
             </tr>
             <tr>
                 <td class="meta-label">Contractor Name</td>
@@ -455,11 +486,6 @@ $signatureSlots = [
                 <td class="meta-label">Consumer Name &amp; Address</td>
                 <td class="meta-colon">:</td>
                 <td class="meta-value" colspan="2">{{ $bill->place ?: '………………………………………………………………………………' }}</td>
-            </tr>
-            <tr>
-                <td class="meta-label">Job Number</td>
-                <td class="meta-colon">:</td>
-                <td class="meta-value" colspan="2">{{ $bill->job_no }}@if($bill->issue_no) / {{ $bill->issue_no }}@endif</td>
             </tr>
             <tr>
                 <td class="meta-label">Job Received Date</td>
@@ -492,12 +518,12 @@ $signatureSlots = [
                         <th rowspan="2" class="col-desc">Description of Work</th>
                         <th rowspan="2" class="col-rate">Rate</th>
                         <th colspan="3">Contractor's Claim</th>
-                        <th rowspan="2" class="col-cert-qty">Certified<br>Qty</th>
+                        <th rowspan="2" class="col-cert-qty cert-qty-header">Certified<br>Qty</th>
                         <th rowspan="2" colspan="2" class="cert-amount-header">Amount<br>(Rs)</th>
                     </tr>
                     <tr>
                         <th class="col-qty">Qty</th>
-                        <th colspan="2" class="amount-rs-header">Amount<br>Rs.</th>
+                        <th colspan="2" class="amount-rs-header claim-amount-header">Amount<br>Rs.</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -510,14 +536,10 @@ $signatureSlots = [
                             @if ($line)
                             @php
                             $hasAmount = (float) $line->amount != 0;
-                            $desc = $line->description;
-                            if ($line->unit && ! str_contains(strtolower($desc), strtolower($line->unit))) {
-                            $desc .= ' … '.$line->unit;
-                            }
                             [$claimRs, $claimCents] = $splitRsCents((float) $line->amount);
                             @endphp
                             <td class="center">{{ $line->item_no }}</td>
-                            <td class="desc">{{ $desc }}</td>
+                            <td class="desc">{{ $line->description }}</td>
                             @if ($hasAmount)
                             <td class="num">{{ number_format($line->rate_per_unit, 2, '.', ',') }}</td>
                             <td class="center">{{ $line->qty }}</td>

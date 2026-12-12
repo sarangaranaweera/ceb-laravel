@@ -22,6 +22,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/bills', [BillController::class, 'store'])->name('bills.store');
     Route::get('/bills/{bill}/edit', [BillController::class, 'edit'])->name('bills.edit');
     Route::get('/bills/{bill}/print', [BillController::class, 'print'])->name('bills.print');
+    Route::get('/bills/{bill}/pdf', [BillController::class, 'pdf'])->name('bills.pdf');
     Route::get('/bills/{bill}/lookup', [BillController::class, 'lookup'])->name('bills.lookup');
 
     Route::post('/bills/{bill}/lines', [BillLineItemController::class, 'store'])->name('bills.lines.store');

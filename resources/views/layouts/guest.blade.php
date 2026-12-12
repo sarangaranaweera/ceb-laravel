@@ -20,7 +20,7 @@
     <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-gray-100">
         <div>
             <a href="{{ route('login') }}">
-                <img src="{{ asset('images/ceb.JPG') }}" alt="CEB" class="mx-auto h-24 w-auto max-w-[11rem] object-contain" width="176" height="96">
+                <img src="{{ asset(config('ceb.logo_path')) }}" alt="CEB" class="mx-auto h-24 w-auto max-w-[11rem] object-contain" width="176" height="96">
             </a>
         </div>
 

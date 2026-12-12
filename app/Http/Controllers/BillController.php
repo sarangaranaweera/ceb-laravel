@@ -4,8 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreBillRequest;
 use App\Models\Bill;
+use App\Support\BillDocumentData;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 
 class BillController extends Controller
 {
@@ -35,26 +38,23 @@ class BillController extends Controller
         return view('bills.edit', compact('bill'));
     }
 
-    public function print(Bill $bill): View
+    public function print(Bill $bill): RedirectResponse
     {
-        $bill->load(['lineItems', 'user']);
-
-        $printType = request()->query('type', 'lv-line');
-        if (! in_array($printType, ['lv-line', 'new-service'], true)) {
-            $printType = 'lv-line';
-        }
-
-        $printTitles = [
-            'lv-line' => 'LV LINE MAINTENANCE/AUGMENTATION BILL',
-            'new-service' => 'NEW SERVICE CONNECTION BILL',
-        ];
-
-        return view('bills.print', [
+        return redirect()->route('bills.pdf', [
             'bill' => $bill,
-            'user' => $bill->user ?? request()->user(),
-            'printType' => $printType,
-            'printTitle' => $printTitles[$printType],
+            'type' => request()->query('type', 'lv-line'),
         ]);
+    }
+
+    public function pdf(Bill $bill): Response
+    {
+        $printType = BillDocumentData::normalizePrintType(request()->query('type'));
+        $data = BillDocumentData::forBill($bill, $printType);
+        $filename = BillDocumentData::downloadFilename($bill, $printType);
+
+        return Pdf::loadView('bills.pdf', $data)
+            ->setPaper('a4', 'portrait')
+            ->stream($filename);
     }
 
     public function lookup(Bill $bill): RedirectResponse

@@ -5,7 +5,7 @@
 @section('content')
 <div class="rounded-lg bg-white p-8 shadow">
     <div class="mb-8 text-center">
-        <img src="{{ asset('images/ceb.JPG') }}" alt="CEB" class="mx-auto h-28 w-44 object-contain" onerror="this.style.display='none'">
+        <img src="{{ asset(config('ceb.logo_path')) }}" alt="CEB" class="mx-auto h-28 w-44 object-contain">
         <h1 class="mt-4 text-2xl font-bold text-gray-800">Contractor Billing System</h1>
     </div>
     <nav class="mx-auto flex max-w-md flex-col gap-3 text-lg">
