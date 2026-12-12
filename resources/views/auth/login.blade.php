@@ -1,6 +1,5 @@
 <x-guest-layout>
     <div class="mb-6 text-center">
-        <img src="{{ asset('images/ceb.jpg') }}" alt="CEB" class="mx-auto mb-2 h-24 object-contain" onerror="this.style.display='none'">
         <h1 class="text-xl font-semibold text-gray-800">Contractor Billing System</h1>
     </div>
 
